@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow315258.mathoverflow_315258",
+    "Mathoverflow315258.sharp_counterexample_every_field",
+    "Mathoverflow315258.bezout_detector_surjective_iff",
+    "Mathoverflow315258.target_dim_le_one_surjective"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

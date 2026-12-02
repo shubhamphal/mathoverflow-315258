@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Morphisms Surjective on PID Points Need Not Be Surjective on Dedekind Domains (MathOverflow 315258)"
+  description: >-
+    Complete, self-contained Lean 4 disproof of MathOverflow question 315258
+    (posed by Zhiyu on November 13, 2018; edited February 24, 2020), with
+    companion AMS LaTeX paper in paper/mathoverflow_315258.tex. Establishes over
+    four minimal Mathlib imports the sharp target-dimension dichotomy for
+    polynomial morphisms f : A^n_k -> A^m_k over every field k of arbitrary
+    characteristic: for m <= 1, surjectivity on PID points implies surjectivity
+    on every commutative k-algebra R (as observed by Will Sawin); for every
+    m >= 2 and n >= m + 3, extending
+    (x_0 x_1 (x_1 x_3 + x_2 x_4), x_0 x_2 (x_1 x_3 + x_2 x_4)) : A^5 -> A^2 by
+    coordinate projections is surjective on every PID R over k yet not
+    surjective on an explicit affine elliptic Dedekind domain over k; and
+    g(x) = (x_0 x_1, x_0 x_2, x_1 x_3 + x_2 x_4) : A^5 -> A^3 is surjective on
+    a domain R over k iff R is Bezout (and on a Noetherian domain R iff R is a
+    PID).
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.AG", "math.AC"]
+  msc2020: ["13F05", "14R10", "13F10", "14H52"]
+
+sources:
+  - title: "Morphisms of Affine Spaces Surjective on PID Points Need Not Be Surjective on Dedekind Domains"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_315258.tex"
+    relationship: "other"
+    note: "Original unconditional disproof of MathOverflow question 315258 together with the sharp target-dimension dichotomy over every field k of arbitrary characteristic (affirmative for m <= 1 after Sawin's polynomial-section remark, explicit integer-coefficient counterexample f_{n,m} : A^n_k -> A^m_k for all m >= 2 and n >= m + 3 tested on Y^2 = X^3 - X in char != 2 and Y^2 + Y = X^3 in char 2, and the universal quadratic Bezout/PID detector g : A^5_k -> A^3_k), formalized in Mathoverflow315258.lean with AMS paper paper/mathoverflow_315258.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Morphism that is surjective on PID points is surjective on every Dedekind domain?"
+    authors:
+      - "Zhiyu"
+    type: "website"
+    location: "https://mathoverflow.net/questions/315258"
+    relationship: "background"
+    note: "Source MathOverflow question 315258 (asked November 13, 2018; edited February 24, 2020), asking whether a morphism f : A^n -> A^m of affine spaces over an algebraically closed field k that is surjective on R-points for every PID R over k must also be surjective on R-points for every Dedekind domain R over k (with a comment by Will Sawin noting the affirmative answer for m = 1)."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "Elementary divisors and modules"
+    authors:
+      - "Irving Kaplansky"
+    type: "paper"
+    location: "Transactions of the American Mathematical Society 66 (1949), no. 2, 464-491"
+    relationship: "background"
+    note: "Classical theory of Bezout domains (every two-generated ideal principal) and unimodular factorizations."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "The Arithmetic of Elliptic Curves"
+    authors:
+      - "Joseph H. Silverman"
+    type: "book"
+    location: "2nd ed., Graduate Texts in Mathematics, vol. 106, Springer, Dordrecht, 2009"
+    relationship: "background"
+    note: "Standard reference for smooth affine Weierstrass elliptic curves in odd characteristic and characteristic 2."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained proof over four fine-grained Mathlib imports of:
+    (1) the negative resolution mathoverflow_315258 of MathOverflow question
+    315258; (2) the sharp all-field, all-characteristic counterexample
+    sharp_counterexample_every_field for every m >= 2 and n >= m + 3; (3) the
+    universal Bezout and Noetherian PID detector bezout_detector_surjective_iff
+    for A^5_k -> A^3_k; and (4) the affirmative threshold
+    target_dim_le_one_surjective for m <= 1.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 30 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 315258 (Zhiyu, 2018); formalized directly over four minimal Mathlib imports without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents discovered the explicit quartic A^5 -> A^2 and quadratic A^5 -> A^3 Bezout morphisms and all-characteristic elliptic Dedekind domain verification, wrote Mathoverflow315258.lean, and prepared paper/mathoverflow_315258.tex."
+
+fidelity:
+  divergences: >-
+    None. A morphism f : A^n_k -> A^m_k of affine spaces over an algebraically
+    closed field k is represented directly by its coordinate tuple
+    f : Fin m -> MvPolynomial (Fin n) k with induced R-point map
+    affineMap f x i = MvPolynomial.aeval x (f i), and PIDs and Dedekind domains
+    over k are represented by Mathlib's IsDomain + IsPrincipalIdealRing +
+    Algebra k R and IsDomain + IsDedekindDomain + Algebra k R, matching
+    MathOverflow question 315258 verbatim.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and comparator across all four exported theorems (zero sorry, zero decide tactic or native_decide, zero maxHeartbeats overrides, strictly standard axioms propext, Classical.choice, and Quot.sound), verbatim fidelity audit against MathOverflow question 315258, algebraic verification across both characteristic != 2 and characteristic 2 branches, and programmatic declaration-level alignment check against paper/mathoverflow_315258.tex."
+
+alignment:
+  namespace: "Mathoverflow315258"
+  statements:
+    - source: "Corollary 1.4 (paper/mathoverflow_315258.tex); negative resolution of MathOverflow question 315258"
+      lean: "Mathoverflow315258.mathoverflow_315258"
+      module: "Mathoverflow315258"
+      status: "proved"
+      note: "Disproves that every morphism f : A^n_k -> A^m_k over an algebraically closed field k surjective on R-points for all PIDs R over k is surjective on R-points for all Dedekind domains R over k."
+    - source: "Theorem 1.3 (paper/mathoverflow_315258.tex); sharp counterexample over every field k for m >= 2 and n >= m + 3"
+      lean: "Mathoverflow315258.sharp_counterexample_every_field"
+      module: "Mathoverflow315258"
+      status: "proved"
+      note: "For every field k (arbitrary characteristic) and every m >= 2, n >= m + 3, exhibits f : A^n_k -> A^m_k surjective on all PIDs over k yet not surjective on an explicit affine elliptic Dedekind domain over k."
+    - source: "Theorem 1.2 (paper/mathoverflow_315258.tex); universal quadratic Bezout and PID detector A^5_k -> A^3_k"
+      lean: "Mathoverflow315258.bezout_detector_surjective_iff"
+      module: "Mathoverflow315258"
+      status: "proved"
+      note: "Proves that g(x) = (x_0 x_1, x_0 x_2, x_1 x_3 + x_2 x_4) : A^5_k -> A^3_k is surjective on a domain R over k iff every two-generated ideal of R is principal, and on a Noetherian domain R over k iff R is a PID."
+    - source: "Theorem 1.1 (paper/mathoverflow_315258.tex); affirmative threshold m <= 1 (after Will Sawin)"
+      lean: "Mathoverflow315258.target_dim_le_one_surjective"
+      module: "Mathoverflow315258"
+      status: "proved"
+      note: "Proves that for m <= 1 over any field k, surjectivity of f : A^n_k -> A^m_k on PID points implies surjectivity on R-points for every commutative k-algebra R."

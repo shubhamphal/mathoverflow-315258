@@ -1,0 +1,236 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage[expansion=false]{microtype}
+\usepackage{booktabs}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leandus}{\textunderscore\allowbreak}
+\newcommand{\leandecl}[2]{{\let\_\leandus\texttt{#1}} (line~#2)}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Aff}{\mathbb{A}}
+\newcommand{\Proj}{\mathbb{P}}
+\newcommand{\Frac}{\mathrm{Frac}}
+\newcommand{\Spec}{\mathrm{Spec}}
+\newcommand{\Pic}{\mathrm{Pic}}
+\newcommand{\ev}{\mathrm{ev}}
+\newcommand{\mfrak}{\mathfrak{m}}
+
+\title[Morphisms Surjective on PID Points vs.\ Dedekind Domains]{Morphisms of Affine Spaces Surjective on PID Points\\Need Not Be Surjective on Dedekind Domains}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+\date{December 2026}
+
+\subjclass[2020]{Primary 13F05, 14R10; Secondary 13F10, 14H52}
+\keywords{Affine space morphism, principal ideal domain, Dedekind domain, B\'ezout domain, ideal class group, affine elliptic curve, Lean~4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+We resolve in the negative Question~315258 posed by Zhiyu on MathOverflow in 2018, which asks whether a morphism $f : \Aff^n_k \to \Aff^m_k$ of affine spaces over an algebraically closed field $k$ that is surjective on $R$-points for every principal ideal domain $R$ over $k$ must also be surjective on $R$-points for every Dedekind domain $R$ over $k$. We establish the sharp target-dimension dichotomy over every field $k$ of arbitrary characteristic, without assuming algebraic closure. For $m \le 1$, surjectivity on $k[T]$-points yields a polynomial section and hence implies surjectivity on $R$-points for every commutative $k$-algebra $R$ (as observed by W.~Sawin). Conversely, for every $m \ge 2$ and $n \ge m + 3$, the explicit integer-coefficient morphism $f_{n,m} : \Aff^n_k \to \Aff^m_k$ extending $f_{5,2}(x_0, x_1, x_2, x_3, x_4) = (x_0 x_1 (x_1 x_3 + x_2 x_4),\, x_0 x_2 (x_1 x_3 + x_2 x_4))$ by coordinate projections is surjective on $R$-points for every principal ideal domain $R$ over $k$, yet omits every pair $(a, b)$ generating a non-principal maximal ideal of a commutative $k$-algebra $R$, realized explicitly on $Y^2 = X^3 - X$ for $\mathrm{char}(k) \ne 2$ and $Y^2 + Y = X^3$ for $\mathrm{char}(k) = 2$. Furthermore, the companion quadratic map $g(x_0, x_1, x_2, x_3, x_4) = (x_0 x_1, x_0 x_2, x_1 x_3 + x_2 x_4) : \Aff^5_k \to \Aff^3_k$ is surjective on an integral domain $R$ over $k$ if and only if $R$ is B\'ezout, and on a Noetherian domain $R$ over $k$ if and only if $R$ is a principal ideal domain. All results are formalized in Lean~4 over four Mathlib modules.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $k$ be a field and let $f = (f_0, \dots, f_{m-1}) : \Aff^n_k \to \Aff^m_k$ be a morphism of affine spaces over $k$, given by polynomials $f_i \in k[X_0, \dots, X_{n-1}]$. For any commutative $k$-algebra $R$, evaluation defines the induced map on $R$-points (\leandecl{affineMap}{1303}),
+\[
+f_R : R^n \longrightarrow R^m, \qquad f_R(x_0, \dots, x_{n-1}) = \bigl(f_0(x), \dots, f_{m-1}(x)\bigr).
+\]
+Since every principal ideal domain (PID) is a Dedekind domain, surjectivity of $f_R$ across all Dedekind domains over $k$ implies surjectivity across all PIDs over $k$; conversely, since every localization of a Dedekind domain at a maximal ideal is a discrete valuation ring and thus a PID, any morphism surjective on PID points is automatically locally surjective on every Dedekind domain over $k$. In November 2018, Zhiyu~\cite{MO315258} asked whether surjectivity on $R$-points for all PIDs $R$ over an algebraically closed field $k$ implies surjectivity on $R$-points for all Dedekind domains $R$ over $k$, or whether a counterexample exists.
+
+Pointwise and ring-theoretic lifting questions for polynomial morphisms connect affine algebraic geometry (see Jelonek~\cite{Jelonek1999}), elliptic and algebraic Oka principles for morphisms from smooth affine varieties (Gromov~\cite{Gromov1989}, Forstneri\v{c}~\cite{Forstneric2006}, Truong and L\'arusson~\cite{TruongLarusson2017}, and Kusakabe~\cite{Kusakabe2021}), and projective-module and unimodular-row theory on Dedekind and B\'ezout domains (Kaplansky~\cite{Kaplansky1949}, Claborn~\cite{Claborn1966}, Cohn~\cite{Cohn1966}, and Lam~\cite{Lam2006}). Because testing on all PIDs over $k$ already includes $k[T]$ and non-Euclidean or non-$\mathrm{GE}_2$ PIDs~\cite{Cohn1966}, a counterexample must admit a uniform algebraic lift over every PID without Euclidean division.
+
+Encoding the B\'ezout identity for a single two-generated principal ideal directly into a polynomial map yields a sharp dichotomy in the target dimension $m$ over \emph{every} field $k$.
+
+\begin{theorem}[Affirmative threshold $m \le 1$; \leandecl{target\_dim\_le\_one\_surjective}{1311}]\label{thm:le1}
+Let $k$ be a field, let $n, m \in \N$ with $m \le 1$, and let $f : \Aff^n_k \to \Aff^m_k$ be a morphism. If $f_R : R^n \to R^m$ is surjective for every PID $R$ over $k$ (indeed, for $R = k[T]$), then $f_R : R^n \to R^m$ is surjective for every commutative $k$-algebra $R$ (as noted in the comments to~\cite{MO315258} by W.~Sawin).
+\end{theorem}
+
+\begin{theorem}[Universal B\'ezout and PID detector; \leandecl{bezout\_detector\_surjective\_iff}{1323}]\label{thm:bezout}
+Let $k$ be any field, and define $g : \Aff^5_k \to \Aff^3_k$ by
+\[
+g(x_0, x_1, x_2, x_3, x_4) = (x_0 x_1,\, x_0 x_2,\, x_1 x_3 + x_2 x_4).
+\]
+\begin{enumerate}
+\item For every integral domain $R$ over $k$, $g_R : R^5 \to R^3$ is surjective if and only if every two-generated ideal $(a, b) \subseteq R$ is principal (i.e., $R$ is a B\'ezout domain).
+\item For every Noetherian integral domain $R$ over $k$ (in particular, every Dedekind domain over $k$), $g_R : R^5 \to R^3$ is surjective if and only if $R$ is a principal ideal domain.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharp counterexample over every field; \leandecl{sharp\_counterexample\_every\_field}{1340}]\label{thm:sharp}
+Let $k$ be any field, and let $n, m \in \N$ satisfy $m \ge 2$ and $n \ge m + 3$. Define $f_{n,m} = (f_0, \dots, f_{m-1}) : \Aff^n_k \to \Aff^m_k$ by
+\[
+f_0(x) = x_0 x_1 (x_1 x_3 + x_2 x_4), \qquad f_1(x) = x_0 x_2 (x_1 x_3 + x_2 x_4), \qquad f_i(x) = x_{i + 3} \;\; (2 \le i < m).
+\]
+Then $(f_{n,m})_R : R^n \to R^m$ is surjective for every PID $R$ over $k$, whereas $(f_{n,m})_R$ fails to be surjective on the Dedekind domain $R = k[X, Y] / (Y^2 - X^3 + X)$ if $\mathrm{char}(k) \ne 2$, and on $R = k[X, Y] / (Y^2 + Y - X^3)$ if $\mathrm{char}(k) = 2$.
+\end{theorem}
+
+\begin{corollary}[Disproof of MathOverflow~315258; \leandecl{mathoverflow\_315258}{1359}]\label{cor:mo}
+There exist an algebraically closed field $k$ (specifically $k = \overline{\Q}$), a morphism $f = f_{5,2} : \Aff^5_k \to \Aff^2_k$, and a Dedekind domain $R$ over $k$ such that $f_S : S^5 \to S^2$ is surjective for every PID $S$ over $k$, while $f_R : R^5 \to R^2$ is not surjective.
+\end{corollary}
+
+\begin{remark}[Geometric mechanism]\label{rem:geom}
+In $g : \Aff^5_k \to \Aff^3_k$, lifting $(a, b, 1) \in R^3$ expresses $(a, b) = x_0(x_1, x_2)$ as a unimodular row $(x_1, x_2)$ (certified by $x_1 x_3 + x_2 x_4 = 1$, i.e., a global lift along $\Aff^2_k \setminus \{0\} \to \Proj^1_k$) scaled by $x_0 \in R$, trivializing the class of $(a, b)$ in $\Pic(R)$. Multiplying the first two coordinates by $w = x_1 x_3 + x_2 x_4$ collapses the target to $\Aff^2_k$: $f_{5,2}$ is homogeneous of degree $4$ with $\{0, 1\}$-coefficients, preserves the $w = 1$ lift over every B\'ezout domain, and lifts every unimodular pair $(a, b)$ over \emph{any} commutative ring $R$ via $f_{5,2}(1, a, b, s, t) = (a, b)$ ($a s + b t = 1$). However, whenever $\mfrak = (a, b)$ is a non-principal \emph{maximal} ideal (so $\Spec(R) \to \Aff^2_k$ meets the singular fiber over $(0, 0)$ at a point of nontrivial class in $\Pic(R)$), no intermediate principal ideal $(e)$ with $e = x_0 w$ can lie strictly between $\mfrak$ and $R$, forcing $e$ to be a unit while $e w = x_3 a + x_4 b \in \mfrak$, a contradiction.
+\end{remark}
+
+\section{The Dimension Dichotomy and the B\'ezout Morphisms}\label{sec:bezout}
+
+\begin{proof}[Proof of Theorem~\ref{thm:le1}]
+Following \leandecl{target\_le\_one}{1248}, let $R$ be a commutative $k$-algebra and $y \in R^m$. If $m = 0$, then $f_R(0) = y$ since $R^0$ is a singleton. If $m = 1$, apply surjectivity of $f_{k[T]}$ to the PID $k[T]$ to obtain $p = (p_0(T), \dots, p_{n-1}(T)) \in k[T]^n$ with $f_0(p_0(T), \dots, p_{n-1}(T)) = T$. Let $\ev_{y_0} : k[T] \to R$ be the unique $k$-algebra map sending $T \mapsto y_0$, and set $x_j = \ev_{y_0}(p_j(T)) \in R$. Since $\ev_{y_0} \circ \ev_p$ and $\ev_x$ agree on every variable $X_j$, we have $f_0(x) = \ev_{y_0}(f_0(p)) = \ev_{y_0}(T) = y_0$, so $f_R(x) = y$.
+\end{proof}
+
+\begin{lemma}[B\'ezout factorization; cf.~{\cite[Section~1]{Kaplansky1949}}]\label{lem:bez}
+The following two criteria hold:
+\begin{enumerate}
+\item (\leandecl{bezout\_factor}{1023}.) If $R$ is an integral domain and $(a, b) \subseteq R$ is principal, then either $a = b = 0$, or there exist $d, u, v, s, t \in R$ with $d u = a$, $d v = b$, and $u s + v t = 1$.
+\item (\leandecl{twoGen\_principal\_iff\_pid}{1108}.) A commutative Noetherian ring $R$ is a principal ideal ring if and only if every two-generated ideal $(a, b) \subseteq R$ is principal.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Write $(a, b) = (d)$, so $a = d u$ and $b = d v$. If $d = 0$, then $a = b = 0$. If $d \ne 0$, pick $s, t \in R$ with $s a + t b = d$; then $d(u s + v t) = d \cdot 1$, and cancelling $d \ne 0$ yields $u s + v t = 1$.
+
+(2) Every ideal $I$ of $R$ is generated by a finite set $S$; induct on $|S|$, with $(0)$ for $S = \emptyset$ and $(a) + \mathrm{span}_R(S') = (a) + (b) = (a, b)$ for $S = \{a\} \cup S'$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bezout}]
+Define $g$ as in \leandecl{bezoutPoly}{1045}, and let $R$ be a domain over $k$. For~(1) (\leandecl{bezoutPoly\_surjective\_iff\_twoGen}{1051}), if $g_R$ is surjective and $a, b \in R$, choose $x \in R^5$ with $g_R(x) = (a, b, 1)$, so $x_0 x_1 = a$, $x_0 x_2 = b$, and $x_1 x_3 + x_2 x_4 = 1$; then $(a, b) \subseteq (x_0)$, while $x_0 = x_0(x_1 x_3 + x_2 x_4) = x_3 a + x_4 b \in (a, b)$, giving $(a, b) = (x_0)$. Conversely, if every $(y_0, y_1)$ is principal and $y = (y_0, y_1, y_2) \in R^3$, apply Lemma~\ref{lem:bez}(1): if $y_0 = y_1 = 0$, then $g_R(0, 1, 0, y_2, 0) = y$; if $d u = y_0$, $d v = y_1$, and $u s + v t = 1$, then $g_R(d, u, v, s y_2, t y_2) = (y_0, y_1, (u s + v t) y_2) = y$. Part~(2) follows from~(1) and Lemma~\ref{lem:bez}(2).
+\end{proof}
+
+Now fix $m \ge 2$ and $n \ge m + 3$ (so $n \ge 5$), and define $f_{n,m} : \Aff^n_k \to \Aff^m_k$ (\leandecl{sharpPoly}{1131}) as in Theorem~\ref{thm:sharp}, noting $5 \le i + 3 < m + 3 \le n$ for all $2 \le i < m$.
+
+\begin{proposition}[PID surjectivity and maximal-ideal obstruction]\label{prop:sharp}
+Let $k$ be a commutative semiring and let $m \ge 2$ and $n \ge m + 3$.
+\begin{enumerate}
+\item (\leandecl{sharpPoly\_surjective\_of\_pid}{1143}.) For every integral domain and PID $R$ over $k$, the map $(f_{n,m})_R : R^n \to R^m$ is surjective.
+\item (\leandecl{sharpPoly\_not\_surjective\_of\_max\_nonprincipal}{1189}.) If a commutative $k$-algebra $R$ contains $a, b \in R$ such that $\mfrak = (a, b)$ is maximal and not principal, then $(a, b, 0, \dots, 0) \notin (f_{n,m})_R(R^n)$, so $(f_{n,m})_R$ is not surjective.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Given $y = (y_0, \dots, y_{m-1}) \in R^m$, apply Lemma~\ref{lem:bez}(1) to the principal ideal $(y_0, y_1)$: put $(d, u, v, s, t) = (0, 0, 0, 0, 0)$ if $y_0 = y_1 = 0$, and otherwise choose $d u = y_0$, $d v = y_1$, and $u s + v t = 1$. In both cases $d u(u s + v t) = y_0$ and $d v(u s + v t) = y_1$. Setting $(x_0, \dots, x_4) = (d, u, v, s, t)$, $x_j = y_{j - 3}$ for $5 \le j < m + 3$, and $x_j = 0$ for $j \ge m + 3$ yields $(f_{n,m})_R(x) = y$.
+
+(2) Suppose $(f_{n,m})_R(x) = (a, b, 0, \dots, 0)$. Set $w = x_1 x_3 + x_2 x_4$ and $e = x_0 w$, so $e x_1 = a$ and $e x_2 = b$. Thus $\mfrak = (a, b) \subseteq (e)$; as $\mfrak$ is maximal and not principal, $(e) = R$, so $e r = 1$ for some $r \in R$. Yet $e w = x_3(e x_1) + x_4(e x_2) = x_3 a + x_4 b \in \mfrak$, whence $1 = (e r)^2 = (x_0 r^2)(e w) \in \mfrak$, contradicting $\mfrak \ne R$.
+\end{proof}
+
+\section{Smooth Affine Elliptic Dedekind Domains in Every Characteristic}\label{sec:curves}
+
+To construct a Dedekind domain $R$ over any field $k$ with a non-principal two-generated maximal ideal without scheme theory or Riemann--Roch (cf.~\cite[Chapter~III and Appendix~A]{Silverman2009}), we work directly over the PID $A = k[X]$. First note a shared integrality-descent lemma (formalized in \leandecl{OddCurve.dvd\_of\_isIntegral\_div}{288} and \leandecl{EvenCurve.dvd\_of\_isIntegral\_div}{762}): if $A \subseteq R$ is a domain extension with $K = \Frac(R)$, and $p, d \in A$ ($d \ne 0$) satisfy that $p d^{-1} \in K$ is integral over $A$, then pulling a monic annihilating polynomial in $A[Z]$ back along $\Frac(A) \hookrightarrow K$ shows $p d^{-1} \in \Frac(A)$ is integral over the integrally closed domain $A$, so $d \mid p$ in $A$.
+
+\subsection{Characteristic different from \texorpdfstring{$2$: $Y^2 = X^3 - X$}{2: Y2 = X3 - X}}
+Assume $2 \ne 0$ in $k$. Put $c(X) = X^3 - X \in A$ (\leandecl{cubic}{58}) and let $R_k^{\mathrm{odd}} = A \oplus A Y$ with $Y^2 = c(X)$, represented as pairs $(a, b) \in A^2$ under $(a_1, b_1)(a_2, b_2) = (a_1 a_2 + c(X) b_1 b_2,\, a_1 b_2 + b_1 a_2)$ (\leandecl{OddCurve}{46}, embedding $A$ via \leandecl{OddCurve.ofPoly}{160}). Define the involution $\sigma(a, b) = (a, -b)$ and multiplicative norm $N(a, b) = a^2 - c(X) b^2$ (\leandecl{OddCurve.conj}{186}, \leandecl{OddCurve.norm}{199}, \leandecl{OddCurve.norm\_mul}{215}), satisfying $u + \sigma(u) = (2 a, 0)$ and $u \sigma(u) = (N(u), 0)$ (\leandecl{OddCurve.add\_conj}{202}, \leandecl{OddCurve.mul\_conj}{208}).
+
+\begin{proposition}[Odd-characteristic curve]\label{prop:odd}
+Let $k$ be a field with $2 \ne 0$ in $k$. Then $R_k^{\mathrm{odd}}$ is a Dedekind domain over $k$ (\leandecl{OddCurve.isDedekindDomain}{339}), and the ideal $\mfrak = (x, y)$ with $x = (X, 0)$ and $y = (0, 1)$ is maximal and not principal (\leandecl{OddCurve.maxIdeal\_nonprincipal}{463}).
+\end{proposition}
+
+\begin{proof}
+First, $c(X) = X^3 - X$ has degree $3$ (\leandecl{cubic\_ne\_zero}{61}, \leandecl{natDegree\_cubic}{66}) and is squarefree (\leandecl{squarefree\_cubic}{73}): if an irreducible $p \in A$ satisfies $p^2 \mid c$, then $p$ divides both $c = X^3 - X$ and $c' = 3 X^2 - 1$, hence divides $3 c - X c' = -2 X$, so $p \mid X$ (as $2 \in k^\times$) and then $p \mid c' - 3 X^2 = -1$, impossible (including in characteristic~$3$, where $c' = -1$).
+
+Second, for $u = (a, b)$, if $b \ne 0$ then $\deg(c b^2) = 2 \deg b + 3 \ge 3$ is odd whereas $2 \deg a$ is even, so $N(u) \ne 0$ and $\deg N(u) \ge 3$ (\leandecl{OddCurve.three\_le\_natDegree\_norm}{219}); hence $N(u) \ne 0$ whenever $u \ne 0$ (\leandecl{OddCurve.norm\_ne\_zero}{243}), and $R_k^{\mathrm{odd}}$ is an integral domain (\leandecl{OddCurve.instIsDomain}{264}). Since $R_k^{\mathrm{odd}}$ is generated over the PID $A$ by $(1, 0)$ and $(0, 1)$ (\leandecl{OddCurve.instModuleFinite}{267}), it is Noetherian (\leandecl{OddCurve.instIsNoetherianRing}{281}), integral over $A$ (\leandecl{OddCurve.instAlgebraIsIntegral}{278}), and of Krull dimension at most $1$ (\leandecl{OddCurve.instDimensionLEOne}{285}). Given $z = u s^{-1} \in \Frac(R_k^{\mathrm{odd}})$ ($s \ne 0$) integral over $R_k^{\mathrm{odd}}$ (hence over $A$), put $w = u \sigma(s) = (w_a, w_b)$ and $d = N(s) \in A \setminus \{0\}$, so $z = w d^{-1}$. Extending $\sigma$ to $\widetilde{\sigma}$ on $\Frac(R_k^{\mathrm{odd}})$ fixing $A$, both $z + \widetilde{\sigma}(z) = (2 w_a) d^{-1}$ and $z \widetilde{\sigma}(z) = N(w)(d^2)^{-1}$ are integral over $A$, so $d \mid 2 w_a$ (hence $w_a = d p$ as $2 \in k^\times$) and $d^2 \mid N(w)$, whence $d^2 \mid c w_b^2$. Writing $(d, w_b) = (h)$ with $d = h d_1$, $w_b = h b_1$, and $\gcd(d_1, b_1) = 1$ gives $d_1^2 \mid c$, so $d_1 \in A^\times$ by squarefreeness, $w_b = d q$, and $z = (p, q) \in R_k^{\mathrm{odd}}$. Thus $R_k^{\mathrm{odd}}$ is a Dedekind domain.
+
+Finally, $\ev_0 : R_k^{\mathrm{odd}} \to k$, $(a, b) \mapsto a(0)$ (\leandecl{OddCurve.evZero}{454}), is a surjective ring homomorphism (as $c(0) = 0$) with kernel $\mfrak = (x, y)$, so $\mfrak$ is maximal. If $\mfrak = (\gamma)$ with $x = \gamma r$ and $y = \gamma s$, then $N(\gamma) N(r) = N(x) = X^2$ forces $\deg N(\gamma) \le 2$, hence $\gamma_b = 0$; then $y = (0, 1) = (\gamma_a s_a, \gamma_a s_b)$ gives $\gamma_a s_b = 1$ and $1 = \gamma(s_b, 0) \in \ker(\ev_0)$, a contradiction.
+\end{proof}
+
+\subsection{Characteristic \texorpdfstring{$2$: $Y^2 + Y = X^3$}{2: Y2 + Y = X3}}
+Assume $2 = 0$ in $k$. Define $R_k^{\mathrm{even}} = A \oplus A Y$ with $Y^2 = X^3 - Y$, modeled as pairs $(a, b) \in A^2$ under $(a_1, b_1)(a_2, b_2) = (a_1 a_2 + X^3 b_1 b_2,\, a_1 b_2 + b_1 a_2 - b_1 b_2)$ (\leandecl{EvenCurve}{544}, \leandecl{EvenCurve.ofPoly}{623}). Define $\tau(a, b) = (a - b, -b)$ and $N(a, b) = a^2 - a b - X^3 b^2$ (\leandecl{EvenCurve.conj}{649}, \leandecl{EvenCurve.norm}{662}); then $\tau$ is an injective ring endomorphism fixing $A$, $N$ is multiplicative (\leandecl{EvenCurve.mul\_conj}{674}, \leandecl{EvenCurve.norm\_mul}{681}), and $2 = 0$ yields the unit-coefficient trace $u + \tau(u) = (-b, 0)$ (\leandecl{EvenCurve.add\_conj}{665}).
+
+\begin{proposition}[Characteristic-$2$ curve]\label{prop:even}
+Let $k$ be a field with $2 = 0$ in $k$. Then $R_k^{\mathrm{even}}$ is a Dedekind domain over $k$ (\leandecl{EvenCurve.isDedekindDomain}{813}), and the ideal $\mfrak = (x, y)$ with $x = (X, 0)$ and $y = (0, 1)$ is maximal and not principal (\leandecl{EvenCurve.maxIdeal\_nonprincipal}{929}).
+\end{proposition}
+
+\begin{proof}
+For $u = (a, b)$ with $b \ne 0$, if $a \ne 0$ then $2 \deg a \ne 2 \deg b + 3$, so $M = \deg(a^2 - X^3 b^2) = \max(2 \deg a, 2 \deg b + 3) \ge 3$, while $\deg(a b) = \deg a + \deg b < M$ (for $\deg b \le \deg a - 2$ and $\deg b \ge \deg a - 1$ alike); hence $N(u) \ne 0$ and $\deg N(u) \ge 3$ (\leandecl{EvenCurve.three\_le\_natDegree\_norm}{685}). Thus $N(u) \ne 0$ for all $u \ne 0$ (\leandecl{EvenCurve.norm\_ne\_zero}{717}), making $R_k^{\mathrm{even}}$ an integral domain (\leandecl{EvenCurve.instIsDomain}{738}), and finite generation over $A$ by $(1, 0), (0, 1)$ (\leandecl{EvenCurve.instModuleFinite}{741}) gives Noetherianity, integrality over $A$, and Krull dimension at most $1$ (\leandecl{EvenCurve.instAlgebraIsIntegral}{752}, \leandecl{EvenCurve.instIsNoetherianRing}{755}, \leandecl{EvenCurve.instDimensionLEOne}{759}). If $z = u s^{-1} = w d^{-1} \in \Frac(R_k^{\mathrm{even}})$ ($w = u \tau(s)$, $d = N(s) \ne 0$) is integral over $A$, so are $z + \widetilde{\tau}(z) = (-w_b) d^{-1}$ and $z \widetilde{\tau}(z) = N(w)(d^2)^{-1}$, giving $w_b = d q$ and $N(w) = d^2 r$ in $A$. Then $w_a^2 - q w_a d - (r + X^3 q^2) d^2 = 0$, so $w_a d^{-1}$ satisfies the monic quadratic $Z^2 - q Z - (r + X^3 q^2) \in A[Z]$, yielding $w_a = d p$ and $z = (p, q) \in R_k^{\mathrm{even}}$.
+
+As above, $\ev_0 : R_k^{\mathrm{even}} \to k$, $(a, b) \mapsto a(0)$ (\leandecl{EvenCurve.evZero}{920}), is a surjective ring homomorphism with kernel $\mfrak = (x, y)$, and $\mfrak = (\gamma)$ is ruled out by $N(\gamma) N(r) = N(x) = X^2$, which forces $\deg N(\gamma) \le 2$, $\gamma_b = 0$, and $1 \in \ker(\ev_0)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp} and Corollary~\ref{cor:mo}]
+Combine Proposition~\ref{prop:sharp}(1) with Proposition~\ref{prop:even} (if $2 = 0$ in $k$) and Proposition~\ref{prop:odd} (if $2 \ne 0$ in $k$) via \leandecl{exists\_dedekind\_nonprincipal\_max}{1008} and Proposition~\ref{prop:sharp}(2). Specializing to $k = \overline{\Q}$ and $(n, m) = (5, 2)$ (\leandecl{exists\_algClosed\_counterexample}{1275}) gives Corollary~\ref{cor:mo} (and Theorem~\ref{thm:bezout}(2) provides a quadratic example $g : \Aff^5_k \to \Aff^3_k$ as well).
+\end{proof}
+
+\section{Concluding Remarks and Lean~4 Formalization}\label{sec:lean}
+
+\begin{remark}[Remaining source dimensions and positive conditions]\label{rem:open}
+Theorems~\ref{thm:le1} and~\ref{thm:sharp} determine the sharp target threshold $m = 2$, leaving only $n \in \{2, 3, 4\}$ open for morphisms $\Aff^n_k \to \Aff^2_k$ (dropping $x_0$ from $f_{5,2}$ loses PID surjectivity, and non-$\mathrm{GE}_2$ PIDs~\cite{Cohn1966,Lam2006} obstruct fixed elementary-matrix parametrizations of unimodular rows). In the positive direction, besides $m \le 1$ and maps with a global section, smooth vector-bundle torsors over $\C$ lift over every Dedekind domain by the Serre and Quillen--Suslin theorems~\cite{Lam2006}, whereas the obstruction of $f_{5,2}$ concentrates at the singular fiber over $(0, 0)$.
+\end{remark}
+
+The complete proof is formalized in Lean~4 in \texttt{Mathoverflow315258.lean} (1,401 lines, $91$ declarations: $5$ public in namespace \texttt{Mathoverflow315258} and $86$ private in \texttt{MO315258Impl}), summarized in Table~\ref{tab:structure}, over four Mathlib imports (\texttt{Algebra.\allowbreak MvPolynomial.Eval}, \texttt{FieldTheory.\allowbreak IsAlgClosed.Basic}, \texttt{RingTheory.\allowbreak DedekindDomain.Basic}, and \texttt{FieldTheory.\allowbreak IsAlgClosed.\allowbreak AlgebraicClosure}, all under \texttt{Mathlib}). Every exported theorem compiles with zero warnings under \texttt{-DwarningAsError=true} and the Mathlib standard linter set at default heartbeat limits, uses no \texttt{sorry}, \texttt{decide}, or \texttt{native\_decide}, depends solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and passes mechanical checking against \texttt{Challenge.lean} via \texttt{comparator}.
+
+\begin{table}[ht]
+\centering
+\caption{Modular structure of \texttt{Mathoverflow315258.lean} ($91$ declarations).}\label{tab:structure}
+\small
+\begin{tabular}{@{}lcrl@{}}
+\toprule
+Component & Lines & Decls & Principal declarations \\
+\midrule
+1.\ Odd-char curve $R_k^{\mathrm{odd}}$ & 40--537 & 40 & \texttt{OddCurve.isDedekindDomain}, \texttt{maxIdeal\_*} \\
+2.\ Char-$2$ curve $R_k^{\mathrm{even}}$ & 538--1003 & 36 & \texttt{EvenCurve.isDedekindDomain}, \texttt{maxIdeal\_*} \\
+3.\ B\'ezout and sharp maps & 1004--1296 & 10 & \texttt{bezout\_factor}, \texttt{sharpPoly}, \texttt{target\_le\_one} \\
+4.\ Public main theorems & 1297--1401 & 5 & \texttt{affineMap}, \texttt{mathoverflow\_315258} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Claborn1966}
+L.~Claborn, \emph{Every abelian group is a class group}, Pacific J.\ Math.\ \textbf{18} (1966), no.~2, 219--222, \href{https://doi.org/10.2140/pjm.1966.18.219}{doi:10.2140/pjm.1966.18.219}.
+
+\bibitem{Cohn1966}
+P.~M.~Cohn, \emph{On the structure of the $\mathrm{GL}_2$ of a ring}, Inst.\ Hautes \'Etudes Sci.\ Publ.\ Math.\ \textbf{30} (1966), 5--53, \href{https://doi.org/10.1007/BF02684355}{doi:10.1007/BF02684355}.
+
+\bibitem{Forstneric2006}
+F.~Forstneri\v{c}, \emph{Holomorphic flexibility properties of complex manifolds}, Amer.\ J.\ Math.\ \textbf{128} (2006), no.~1, 239--270, \href{https://doi.org/10.1353/ajm.2006.0005}{doi:10.1353/ajm.2006.0005}.
+
+\bibitem{Gromov1989}
+M.~Gromov, \emph{Oka's principle for holomorphic sections of elliptic bundles}, J.\ Amer.\ Math.\ Soc.\ \textbf{2} (1989), no.~4, 851--897, \href{https://doi.org/10.1090/S0894-0347-1989-1001851-9}{doi:10.1090/S0894-0347-1989-1001851-9}.
+
+\bibitem{Jelonek1999}
+Z.~Jelonek, \emph{Testing sets for properness of polynomial mappings}, Math.\ Ann.\ \textbf{315} (1999), no.~1, 1--35, \href{https://doi.org/10.1007/s002080050316}{doi:10.1007/s002080050316}.
+
+\bibitem{Kaplansky1949}
+I.~Kaplansky, \emph{Elementary divisors and modules}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{66} (1949), no.~2, 464--491, \href{https://doi.org/10.1090/S0002-9947-1949-0031470-3}{doi:10.1090/S0002-9947-1949-0031470-3}.
+
+\bibitem{Kusakabe2021}
+Y.~Kusakabe, \emph{Elliptic characterization and localization of Oka manifolds}, Indiana Univ.\ Math.\ J.\ \textbf{70} (2021), no.~3, 1039--1054, \href{https://doi.org/10.1512/iumj.2021.70.8454}{doi:10.1512/iumj.2021.70.8454}.
+
+\bibitem{Lam2006}
+T.~Y.~Lam, \emph{Serre's Problem on Projective Modules}, Springer Monographs in Mathematics, Springer-Verlag, Berlin, 2006, \href{https://doi.org/10.1007/978-3-540-34575-6}{doi:10.1007/978-3-540-34575-6}.
+
+\bibitem{Silverman2009}
+J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, 2nd ed., Graduate Texts in Mathematics, vol.~106, Springer, Dordrecht, 2009, \href{https://doi.org/10.1007/978-0-387-09494-6}{doi:10.1007/978-0-387-09494-6}.
+
+\bibitem{TruongLarusson2017}
+T.~T.~Truong and F.~L\'arusson, \emph{Algebraic subellipticity and dominability of blow-ups of affine spaces}, Doc.\ Math.\ \textbf{22} (2017), 151--163, \href{https://doi.org/10.4171/dm/562}{doi:10.4171/dm/562}.
+
+\bibitem{MO315258}
+Zhiyu, \emph{Morphism that is surjective on PID points is surjective on every Dedekind domain?}, MathOverflow Question~315258 (asked November~13, 2018; edited February~24, 2020), \url{https://mathoverflow.net/questions/315258}.
+
+\end{thebibliography}
+
+\end{document}
